@@ -1,0 +1,24 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Progi Auction API
+            description: |
+                API de calcul d’enchères automobiles.
+                - Authentification JWT
+                - Devis avec frais (base, spécial, association, entreposage)
+            version: 1.0.0
+
+        components:
+            securitySchemes:
+                bearerAuth:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+
+        security:
+            - bearerAuth: []
+
+    areas:
+        default:
+            path_patterns:
+                - ^/api(?!/doc$)(?!/doc\.json$)

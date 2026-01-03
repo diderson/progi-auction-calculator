@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+# See also https://symfony.com/doc/current/service_container/import.html
+imports:
+    # nous centralisons les règle du métier
+    - { resource: auction_fees.yaml }
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    App\Domain\Auction\Fee\BuyerBaseFeeCalculator:
+        tags: ['app.auction_fee_calculator']
+
+    App\Domain\Auction\Fee\SellerSpecialFeeCalculator:
+        tags: ['app.auction_fee_calculator']
+
+    App\Domain\Auction\Fee\AssociationFeeCalculator:
+        arguments:
+            $tiers: '%auction.association_tiers%'
+        tags: ['app.auction_fee_calculator']
+
+    App\Domain\Auction\Fee\StorageFeeCalculator:
+        arguments:
+            $storageFee: '%auction.storage_fee%'
+        tags: ['app.auction_fee_calculator']
+
+    App\Domain\Auction\Service\QuoteCalculator:
+        arguments:
+            $calculators: !tagged_iterator app.auction_fee_calculator
+    
+    App\Domain\Auction\Service\QuoteCalculatorInterface: '@App\Domain\Auction\Service\QuoteCalculator'
